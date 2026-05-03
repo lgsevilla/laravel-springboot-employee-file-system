@@ -1,97 +1,140 @@
-[![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/RZUVJhIa)
-# 📘 DWES06 - Tarea de Evaluación
+# Laravel + Spring Boot Microservices – Employee File System
 
-## 📝 Descripción general
+## Overview
 
-En esta tarea desarrollarás una arquitectura basada en **microservicios**, conectando tu aplicación principal en **Laravel** con un servicio **Spring Boot**. 
+This project implements a microservices-based architecture in which a Laravel application acts as an API Gateway and communicates with a Spring Boot microservice responsible for managing employee file records.
 
-Este enfoque te permitirá dividir responsabilidades entre servicios independientes, cada uno potencialmente desarrollado con diferentes tecnologías. 
+The objective is to demonstrate separation of concerns across independent services, communication via HTTP, data persistence, validation, and error handling in a distributed system.
 
-La arquitectura que vas a desarrollar es una versión simplificada de este esquema: 
+---
 
-![Arquitectura](./images/arquitectura.png)
+## Architecture
 
-> La imagen representa la web de un **e-Commerce** con una arquitectura basada en microservicios. 
-> 
-> En este esquema, las distintas funcionalidades de la aplicación se dividen en **servicios independientes** (cada uno con su API) y se consumen desde un [API Gateway](https://www.ibm.com/mx-es/think/topics/api-gateway).
-> 
-> En el ejemplo, un navegador web accede al sistema a través del API Gateway, que actúa como punto de entrada único. Su función es recibir las solicitudes del cliente y redirigirlas al microservicio correspondiente. Cada microservicio se encarga de una funcionalidad concreta de la aplicación y dispone de su propia base de datos.
-> 
-> Algunos de los servicios que aparecen en la imagen son:
-> 
-> - Servicio de **Cuentas**: gestiona la información y las operaciones relacionadas con los usuarios.
-> 
-> - Servicio de **Inventario**: controla el stock o disponibilidad de productos.
-> 
-> - Servicio de **Carrito**: administra los productos que el usuario añade a la compra.
+### Laravel
+- Acts as the central entry point for all client requests
+- Handles existing application logic (e.g., user management)
+- Delegates employee file operations to the microservice
+- Uses Laravel HTTP client to communicate with external services
 
-En tu caso, partirás del proyecto realizado en la UD anterior complementándolo con un microservicio en Spring Boot.
+### Spring Boot
+- Implements a RESTful microservice
+- Manages employee file records
+- Applies validation rules on incoming data
+- Persists data using Spring Data JPA and H2 database
 
-Laravel actuará como aplicación principal y, además, asumirá el papel de API Gateway.
+---
 
-De esta manera: 
+## Technologies
 
-- Laravel: 
-  
-  - Centralizará todas las solicitudes como punto de entrada único. 
-  
-  - Resolverá las operaciones que formen parte de la lógica ya desarrollada en Laravel (el CRUD que ya tienes programado). 
-  
-  - Delegará en el microservicio las peticiones relativas a la nueva funcionalidad.
+- Laravel (PHP)
+- Spring Boot (Java)
+- Spring Data JPA
+- H2 Database (in-memory)
+- Thunder Client (API testing)
+- Git and GitHub
 
-- Spring Boot
-  
-  - Procesará la solicitud que reciba de Laravel.
+---
 
-- El formato de intercambio de datos será JSON
+## API Endpoints
 
-## 🎯 Objetivos de aprendizaje
+### Laravel (API Gateway)
+```
+GET  /api/users/{user}/employee-file
+POST /api/users/{user}/employee-file
+```
 
-- Comprender los fundamentos de una arquitectura de microservicios y su integración con una aplicación web.
-- Identificar una funcionalidad adecuada para desacoplarla de la aplicación principal e implementarla como microservicio.
-- Diseñar un microservicio REST en Java con arquitectura MVC, definiendo su estructura, endpoints y responsabilidad dentro del sistema.
-- Desarrollar el microservicio REST para que responda correctamente a las peticiones realizadas desde la aplicación Laravel.
-- Integrar el microservicio con la aplicación Laravel mediante comunicación HTTP entre ambos sistemas.
-- Evaluar el funcionamiento de la integración verificando que las peticiones, respuestas y flujo de datos se realizan correctamente.
+### Spring Boot Microservice
+```
+GET  /api/employee-file-records/user/{userId}
+POST /api/employee-file-records
+```
 
-## 🛠️ Ejercicios
+---
 
-### Ejercicio 1: Desarrollo del microservicio
+## Example Request
 
-**Objetivo**: Implementar un microservicio utilizando Spring Boot, que implemente al menos un endpoint y devuelva el resultado de la consulta. Este servicio debe ser de tipo [dummy](https://binariocero.com/que-es-un-servidor-dummy-y-para-que-sirve). Es decir, no tiene que tener lógica ni persistencia real de datos, se limitará a devolver respuestas predefinidas.
+### Create Employee File Record
 
-**Requisitos**:
+```json
+{
+  "eventType": "WRITE_UP",
+  "title": "Written warning for repeated lateness",
+  "description": "Employee received a warning due to repeated lateness.",
+  "status": "OPEN"
+}
+```
 
-- Definir la temática del servicio (libre). 
+## Persistence
 
-- Crear un proyecto en Java con Spring Boot. 
+* Uses an H2 in-memory database
+* Data is stored during runtime
+* ORM handled via Spring Data JPA
 
-- Crear al menos un controlador y un modelo de datos. 
+H2 Console:
+```
+http://localhost:8081/h2-console
+```
 
-- Definir al menos un endpoint. 
+Example connection settings:
+```
+JDBC URL: jdbc:h2:mem:employee_file_db
+User: sa
+Password: (empty)
+```
 
-- Definir la estructura de respuesta con un mensaje predefinido con la estructura trabajada en UDs anteriores. 
+## Features
 
-### Ejercicio 2: Conexión desde Laravel al microservicio
+* RESTful API implementation
+* Microservices architecture with clear separation of concerns
+* Laravel as API Gateway
+* HTTP communication between services using JSON
+* Data persistence with JPA and H2
+* Input validation using annotations
+* Structured API responses using a generic response wrapper
 
-**Objetivo**: Conectar la aplicación Laravel con el microservicio Java y devolver el resultado de la consulta. 
+## Error Handling
 
-**Requisitos:**
+The system handles different types of errors:
 
-- Utilizar el cliente HTTP de Laravel para realizar las consultas al microservicio.
+* 200 OK: Successful GET requests
+* 201 Created: Successful POST requests
+* 502 Bad Gateway: Invalid response from microservice (e.g., validation failure)
+* 503 Service Unavailable: Microservice not reachable
 
-- Redirigir la respuesta del microservicio al cliente web. 
+## Testing
 
-- Gestionar errores de conexión o respuestas incorrectas del microservicio. 
+Tested using Thunder Client:
 
-### Ejercicio 3: Funcionalidad Extra
+### GET
+```
+GET http://localhost:8000/api/users/3/employee-file
+```
 
-**Objetivo**: Desarrollar la lógica y la persistencia de datos para la funcionalidad definida.
+### POST
+```
+POST http://localhost:8000/api/users/3/employee-file
+```
+Body:
+```json
+{
+  "eventType": "DISCIPLINARY_ACTION",
+  "title": "Disciplinary action issued",
+  "description": "Employee received a disciplinary action due to repeated violations.",
+  "status": "OPEN"
+}
+```
 
-**Requisitos:**
+## Running the Project 
+### Laravel
+```
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan serve
+```
 
-- Añadir persistencia de datos para almacenar lo que solicite el cliente. 
-
-- Implementar validaciones en los controladores. 
-
-- Implementar gestión de errores en los controladores 
+### Spring Boot
+```
+cd employee-file-service
+./mvnw spring-boot:run
+```
