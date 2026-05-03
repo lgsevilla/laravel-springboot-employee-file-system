@@ -13,6 +13,9 @@ return [
     | a conventional file to locate the various service credentials.
     |
     */
+    'employee_file' => [
+        'url' => env('EMPLOYEE_FILE_SERVICE_URL', 'http://localhost:8081'),
+    ],
 
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
