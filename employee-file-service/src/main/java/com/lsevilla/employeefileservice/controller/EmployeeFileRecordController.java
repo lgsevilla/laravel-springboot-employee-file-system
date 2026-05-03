@@ -2,6 +2,7 @@ package com.lsevilla.employeefileservice.controller;
 
 import java.util.List;
 
+import org.springframework.lang.NonNull;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -38,7 +39,7 @@ public class EmployeeFileRecordController {
     }
 
     @PostMapping
-    public ApiResponse<EmployeeFileRecord> createRecord(@Valid @RequestBody EmployeeFileRecord record) {
+    public ApiResponse<EmployeeFileRecord> createRecord(@Valid @RequestBody @NonNull EmployeeFileRecord record) {
         EmployeeFileRecord savedRecord = service.createRecord(record);
         
         return new ApiResponse<>(

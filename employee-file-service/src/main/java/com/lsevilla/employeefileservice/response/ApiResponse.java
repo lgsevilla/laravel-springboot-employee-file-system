@@ -2,10 +2,10 @@ package com.lsevilla.employeefileservice.response;
 
 public class ApiResponse<T> {
     
-    private String status;
-    private int code;
-    private String message;
-    private T data;
+    private final String status;
+    private final int code;
+    private final String message;
+    private final T data;
 
     public ApiResponse(String status, int code, String message, T data) {
         this.status = status;
